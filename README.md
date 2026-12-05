@@ -1,6 +1,6 @@
 # Husky Tool Grabber
 
-Pre-exam tool staging script for OSCP / PEN-200. Downloads all privesc, AD, pivoting, and web exploitation tools into `/opt/tools/` with one command.
+Pre-exam tool staging script. Downloads all privesc, AD, pivoting, and web exploitation tools into `/opt/tools/` with one command.
 
 ## Quick Start
 
