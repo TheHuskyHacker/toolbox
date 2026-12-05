@@ -72,7 +72,7 @@ grab "https://github.com/DominicBreuker/pspy/releases/latest/download/pspy64" "$
 grab "https://github.com/DominicBreuker/pspy/releases/latest/download/pspy32" "$TOOLS_DIR/linux/pspy32" "pspy32"
 grab "https://raw.githubusercontent.com/joeammond/CVE-2021-4034/main/CVE-2021-4034.py" "$TOOLS_DIR/linux/pwnkit.py" "PwnKit CVE-2021-4034"
 grab "https://raw.githubusercontent.com/sleventyeleven/linuxprivchecker/master/linuxprivchecker.py" "$TOOLS_DIR/linux/linuxprivchecker.py" "linuxprivchecker"
-grab "https://raw.githubusercontent.com/pentestmonkey/unix-privesc-check/master/unix-privesc-check" "$TOOLS_DIR/linux/unix-privesc-check.sh" "unix-privesc-check"
+# unix-privesc-check — repo archived/dead, linPEAS + husky-privesc cover it
 
 # ═══════ WINDOWS PRIVESC ═══════
 section "Windows Privilege Escalation"
@@ -86,7 +86,7 @@ grab "https://github.com/itm4n/PrintSpoofer/releases/latest/download/PrintSpoofe
 grab "https://github.com/tylerdotrar/SigmaPotato/releases/latest/download/SigmaPotato.exe" "$TOOLS_DIR/windows/potatoes/SigmaPotato.exe" "SigmaPotato"
 grab "https://github.com/ohpe/juicy-potato/releases/latest/download/JuicyPotato.exe" "$TOOLS_DIR/windows/potatoes/JuicyPotato.exe" "JuicyPotato"
 grab "https://raw.githubusercontent.com/PowerShellMafia/PowerSploit/master/Privesc/PowerUp.ps1" "$TOOLS_DIR/windows/PowerUp.ps1" "PowerUp.ps1"
-grab "https://raw.githubusercontent.com/itm4n/PrivescCheck/master/PrivescCheck.ps1" "$TOOLS_DIR/windows/PrivescCheck.ps1" "PrivescCheck.ps1"
+grab "https://github.com/itm4n/PrivescCheck/releases/latest/download/PrivescCheck.ps1" "$TOOLS_DIR/windows/PrivescCheck.ps1" "PrivescCheck.ps1"
 grab "https://github.com/r3motecontrol/Ghostpack-CompiledBinaries/raw/master/SharpUp.exe" "$TOOLS_DIR/windows/sharp/SharpUp.exe" "SharpUp"
 grab "https://github.com/r3motecontrol/Ghostpack-CompiledBinaries/raw/master/Seatbelt.exe" "$TOOLS_DIR/windows/sharp/Seatbelt.exe" "Seatbelt"
 grab "https://github.com/itm4n/FullPowers/releases/latest/download/FullPowers.exe" "$TOOLS_DIR/windows/FullPowers.exe" "FullPowers"
@@ -100,12 +100,18 @@ section "Active Directory"
 grab "https://github.com/gentilkiwi/mimikatz/releases/latest/download/mimikatz_trunk.zip" "$TOOLS_DIR/ad/mimikatz_trunk.zip" "Mimikatz"
 grab "https://github.com/r3motecontrol/Ghostpack-CompiledBinaries/raw/master/Rubeus.exe" "$TOOLS_DIR/ad/Rubeus.exe" "Rubeus"
 grab "https://github.com/r3motecontrol/Ghostpack-CompiledBinaries/raw/master/Certify.exe" "$TOOLS_DIR/ad/Certify.exe" "Certify"
-grab "https://github.com/r3motecontrol/Ghostpack-CompiledBinaries/raw/master/Whisker.exe" "$TOOLS_DIR/ad/Whisker.exe" "Whisker"
+grab "https://github.com/jakobfriedl/precompiled-binaries/raw/main/LateralMovement/Whisker.exe" "$TOOLS_DIR/ad/Whisker.exe" "Whisker"
 grab "https://raw.githubusercontent.com/PowerShellMafia/PowerSploit/master/Recon/PowerView.ps1" "$TOOLS_DIR/ad/PowerView.ps1" "PowerView.ps1"
 grab "https://raw.githubusercontent.com/samratashok/nishang/master/Shells/Invoke-PowerShellTcp.ps1" "$TOOLS_DIR/ad/Invoke-PowerShellTcp.ps1" "Nishang Invoke-PowerShellTcp"
-grab "https://github.com/Kevin-Robertson/Inveigh/releases/latest/download/Inveigh.exe" "$TOOLS_DIR/ad/Inveigh.exe" "Inveigh"
+# Inveigh — v2.x ships as a zip with multiple .NET builds
+echo -ne "  ${DIM}[*]${RST} Fetching Inveigh latest version..."
+INVEIGH_VER=$(curl -sI https://github.com/Kevin-Robertson/Inveigh/releases/latest 2>/dev/null | grep -i location | grep -oP 'v[\d.]+' || echo "v2.0.12")
+echo -e " ${INVEIGH_VER}"
+grab "https://github.com/Kevin-Robertson/Inveigh/releases/download/${INVEIGH_VER}/Inveigh-net462-v${INVEIGH_VER#v}.zip" "$TOOLS_DIR/ad/Inveigh.zip" "Inveigh (NET462)"
+[ -f "$TOOLS_DIR/ad/Inveigh.zip" ] && unzip -qo "$TOOLS_DIR/ad/Inveigh.zip" -d "$TOOLS_DIR/ad/Inveigh" 2>/dev/null
 grab "https://github.com/ropnop/kerbrute/releases/latest/download/kerbrute_linux_amd64" "$TOOLS_DIR/ad/kerbrute" "kerbrute"
-grab "https://raw.githubusercontent.com/Hackndo/pyGPOAbuse/main/pygpoabuse.py" "$TOOLS_DIR/ad/pygpoabuse.py" "pyGPOAbuse"
+# pyGPOAbuse — install via pip instead (repo moved)
+# pip install pygpoabuse  OR  use GPOddity (synacktiv/GPOddity)
 grab "https://github.com/AlessandroZ/LaZagne/releases/latest/download/LaZagne.exe" "$TOOLS_DIR/ad/LaZagne.exe" "LaZagne"
 
 # ═══════ PIVOTING ═══════
@@ -113,12 +119,17 @@ section "Pivoting"
 grab "https://github.com/andrew-d/static-binaries/raw/master/binaries/linux/x86_64/socat" "$TOOLS_DIR/pivoting/socat_static" "socat (static Linux)"
 grab "https://github.com/andrew-d/static-binaries/raw/master/binaries/linux/x86_64/nmap" "$TOOLS_DIR/pivoting/nmap_static" "nmap (static Linux)"
 
-# Chisel — try to get latest
+# Chisel — try to get latest, fallback to known-good v1.11.5
 echo -ne "  ${DIM}[*]${RST} Fetching chisel latest version..."
-CHISEL_VER=$(curl -sI https://github.com/jpillora/chisel/releases/latest 2>/dev/null | grep -i location | grep -oP 'v[\d.]+' || echo "v1.10.1")
+CHISEL_VER=$(curl -sI https://github.com/jpillora/chisel/releases/latest 2>/dev/null | grep -i location | grep -oP 'v[\d.]+' || echo "v1.11.5")
 echo -e " ${CHISEL_VER}"
-grab "https://github.com/jpillora/chisel/releases/download/${CHISEL_VER}/chisel_${CHISEL_VER#v}_linux_amd64.gz" "$TOOLS_DIR/pivoting/chisel_linux.gz" "Chisel Linux"
-grab "https://github.com/jpillora/chisel/releases/download/${CHISEL_VER}/chisel_${CHISEL_VER#v}_windows_amd64.gz" "$TOOLS_DIR/pivoting/chisel_windows.gz" "Chisel Windows"
+# Try goreleaser v2 naming first (chisel_linux_amd64.gz), fall back to old (chisel_VERSION_linux_amd64.gz)
+if ! grab "https://github.com/jpillora/chisel/releases/download/${CHISEL_VER}/chisel_linux_amd64.gz" "$TOOLS_DIR/pivoting/chisel_linux.gz" "Chisel Linux"; then
+    grab "https://github.com/jpillora/chisel/releases/download/${CHISEL_VER}/chisel_${CHISEL_VER#v}_linux_amd64.gz" "$TOOLS_DIR/pivoting/chisel_linux.gz" "Chisel Linux (legacy naming)"
+fi
+if ! grab "https://github.com/jpillora/chisel/releases/download/${CHISEL_VER}/chisel_windows_amd64.gz" "$TOOLS_DIR/pivoting/chisel_windows.gz" "Chisel Windows"; then
+    grab "https://github.com/jpillora/chisel/releases/download/${CHISEL_VER}/chisel_${CHISEL_VER#v}_windows_amd64.gz" "$TOOLS_DIR/pivoting/chisel_windows.gz" "Chisel Windows (legacy naming)"
+fi
 
 # Decompress chisel
 [ -f "$TOOLS_DIR/pivoting/chisel_linux.gz" ] && [ ! -f "$TOOLS_DIR/pivoting/chisel_linux" ] && gunzip -k "$TOOLS_DIR/pivoting/chisel_linux.gz" 2>/dev/null
@@ -172,6 +183,7 @@ echo -e "  ${CYN}pip install impacket${RST}             # secretsdump, psexec, g
 echo -e "  ${CYN}pip install bloodyAD${RST}             # AD object manipulation"
 echo -e "  ${CYN}pip install bloodhound${RST}           # Python BloodHound collector"
 echo -e "  ${CYN}pip install certipy-ad${RST}           # AD certificate abuse"
+echo -e "  ${CYN}pip install pygpoabuse${RST}            # GPO abuse (python)"
 echo -e "  ${CYN}gem install evil-winrm${RST}           # WinRM shell"
 echo -e "  ${CYN}sudo apt install seclists${RST}        # Wordlists"
 
